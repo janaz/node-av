@@ -28,7 +28,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-          registry-url: "https://registry.npmjs.org"
 
       # Trusted publishing (OIDC, no token) needs npm >= 11.5.1
       - name: Update npm
@@ -251,14 +250,13 @@ jobs:
           body_path: release_notes.md
           prerelease: ${{ steps.npm_tag.outputs.tag == 'beta' }}
 
-      # Classic token auth: setup-node wrote an .npmrc that reads NODE_AUTH_TOKEN,
-      # so the NPM_TOKEN secret (an npm automation token with publish access to the
-      # @revizly scope) authenticates the publish. --provenance still works because
-      # the job has id-token: write, which signs the provenance from GitHub's OIDC.
+      # Trusted publishing: npm (>= 11.5.1, installed above) exchanges the job's GitHub OIDC
+      # token (id-token: write) for a publish token, no npm secret. Every @revizly/node-av*
+      # package has janaz/node-av + this workflow as its trusted publisher on npmjs.com.
+      # --provenance is signed from the same OIDC token.
       - name: Publish to NPM
         env:
           NPM_TAG: ${{ steps.npm_tag.outputs.tag }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           echo "Publishing with tag: $NPM_TAG"
 
