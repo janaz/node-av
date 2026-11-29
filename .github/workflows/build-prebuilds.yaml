@@ -6,7 +6,8 @@ concurrency:
 
 env:
   CACHE_VERSION_WINDOWS: "v18"
-  CACHE_VERSION_LINUX: "v33"
+  # v34: the cached prefix records its builder image (.builder-image) for the static bundle
+  CACHE_VERSION_LINUX: "v34"
   CACHE_VERSION_MACOS: "v17"
   FFMPEG_MSVC_PREBUILT_TAG: "autobuild-2026-11-13-17-13"
   XCODE_VERSION: "26.5"
@@ -792,6 +793,12 @@ jobs:
             rm -rf ffbuild
 
             sudo chown -R $USER:$USER /opt/ffbuild
+
+            # Record the exact builder image (cached with the prefix): the static bundle for
+            # resizer-rs must be linked by the GCC that produced the LTO objects
+            docker image inspect --format '{{if .RepoDigests}}{{index .RepoDigests 0}}{{else}}{{.Id}}{{end}}' "${IMAGE}" \
+              > /opt/ffbuild/prefix/.builder-image
+            echo "Builder image: $(cat /opt/ffbuild/prefix/.builder-image)"
           else
             echo "Error: ffbuild/prefix not found!"
             exit 1
@@ -827,6 +834,23 @@ jobs:
           else
             echo "Warning: FFmpeg binary not found at $FFMPEG_BIN"
           fi
+
+      # FFmpeg as one static library (+ headers) for resizer-rs, published with the release like
+      # sharp-libvips' libvips-static bundle. See scripts/bundle-ffmpeg-static.sh.
+      - name: Package static FFmpeg (resizer-rs)
+        run: |
+          IMAGE="$(cat /opt/ffbuild/prefix/.builder-image)"
+          docker image inspect "$IMAGE" > /dev/null 2>&1 || docker pull "$IMAGE"
+          scripts/bundle-ffmpeg-static.sh /opt/ffbuild/prefix "$IMAGE" \
+            ffmpeg-static-v${{ steps.ffmpeg-version.outputs.version }}-linux-${{ matrix.arch }}${{ matrix.suffix }}.tar.gz
+
+      - name: Upload static FFmpeg
+        uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-static-v${{ steps.ffmpeg-version.outputs.version }}-linux-${{ matrix.arch }}${{ matrix.suffix }}
+          path: ffmpeg-static-v${{ steps.ffmpeg-version.outputs.version }}-linux-${{ matrix.arch }}${{ matrix.suffix }}.tar.gz
+          compression-level: 0
+          if-no-files-found: error
 
       - name: Restore native addon cache
         id: cache-addon
