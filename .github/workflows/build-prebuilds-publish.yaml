@@ -52,6 +52,13 @@ jobs:
           pattern: ffmpeg-v*
           path: ffmpeg-binaries
 
+      # ffmpeg-static-v<ver>-linux-<arch>.tar.gz (for resizer-rs) straight into the release root
+      - name: Download static FFmpeg bundles
+        uses: actions/download-artifact@v8
+        with:
+          pattern: ffmpeg-static-*
+          merge-multiple: true
+
       - name: Prepare prebuilds structure
         run: |
           mkdir -p prebuilds
@@ -143,10 +150,10 @@ jobs:
           fi
 
           echo "All release archives created:"
-          ls -la *.zip
+          ls -la *.zip ffmpeg-static-*.tar.gz
 
-          # Checksums over all release zips
-          sha256sum *.zip > SHA256SUMS
+          # Checksums over all release archives
+          sha256sum *.zip ffmpeg-static-*.tar.gz > SHA256SUMS
           echo "SHA256SUMS:"
           cat SHA256SUMS
 
@@ -232,6 +239,18 @@ jobs:
             echo "NPM tag: latest"
           fi
 
+      # Before the npm publish: the release assets (incl. the static FFmpeg for resizer-rs)
+      # must not depend on npm accepting the publish token
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            *.zip
+            ffmpeg-static-*.tar.gz
+            SHA256SUMS
+          body_path: release_notes.md
+          prerelease: ${{ steps.npm_tag.outputs.tag == 'beta' }}
+
       # Classic token auth: setup-node wrote an .npmrc that reads NODE_AUTH_TOKEN,
       # so the NPM_TOKEN secret (an npm automation token with publish access to the
       # @revizly scope) authenticates the publish. --provenance still works because
@@ -269,12 +288,3 @@ jobs:
           for stage in $(jq -r 'keys[]' packages/publish-order.json); do
             jq -r ".[$stage][]" packages/publish-order.json | xargs -P 6 -n 1 bash -c 'publish "$1"' _
           done
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            *.zip
-            SHA256SUMS
-          body_path: release_notes.md
-          prerelease: ${{ steps.npm_tag.outputs.tag == 'beta' }}
