@@ -137,11 +137,11 @@ const writeLicenses = (packageDir, variant, platform) => {
 
   const { jellyfinCommit, msvcTag } = ffmpegSources;
   const msvcUrl = `https://github.com/seydx/ffmpeg-msvc-prebuilt/tree/${msvcTag}`;
-  const jellyfinUrl = `https://github.com/seydx/jellyfin-ffmpeg/tree/${jellyfinCommit}`;
+  const jellyfinUrl = `https://github.com/janaz/jellyfin-ffmpeg/tree/${jellyfinCommit}`;
   const source =
     platform.os === 'win32'
       ? `[seydx/ffmpeg-msvc-prebuilt at ${msvcTag}](${msvcUrl}), which pins the jellyfin-ffmpeg revision and every library in \`sources.sh\``
-      : `[seydx/jellyfin-ffmpeg at ${jellyfinCommit.slice(0, 12)}](${jellyfinUrl}), whose builder pins every library in \`builder/scripts.d\``;
+      : `[janaz/jellyfin-ffmpeg at ${jellyfinCommit.slice(0, 12)}](${jellyfinUrl}), whose builder pins every library in \`builder/scripts.d\``;
 
   writeFileSync(
     join(packageDir, 'LICENSE.md'),

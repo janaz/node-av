@@ -4,7 +4,7 @@
 # at CI time by .github/workflows/build-prebuilds.yaml, so the submodule stays pinned at upstream.
 # `build.sh <target> revizly` sources variants/<target>-revizly.sh, which sources this file.
 #
-# It reproduces the old revizly 6.x stripped FFmpeg on top of jellyfin 8.1.3, at two levels:
+# It reproduces the old revizly 6.x stripped FFmpeg on top of jellyfin-ffmpeg 8.1.4, at two levels:
 #   (A) external libraries: build only the ones the resizer uses (keep dav1d, SVT-AV1 and WebP;
 #       this is light's FF_SKIP_SCRIPTS minus 50-svtav1 and 50-libwebp). Must stay in sync with
 #       the `revizly` variant's excludedLibs in scripts/ffmpeg-variant.js.
