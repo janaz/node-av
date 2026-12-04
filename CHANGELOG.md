@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **FFmpeg 8.1.4.** The jellyfin-ffmpeg submodule now comes from [janaz/jellyfin-ffmpeg](https://github.com/janaz/jellyfin-ffmpeg) (a fork of seydx/jellyfin-ffmpeg), which takes FFmpeg 8.1.4 and rebases the jellyfin and node-av patches onto it. 8.1.4 is mostly hardening against malformed input (MOV/HEIF, JPEG 2000, JPEG XL, swscale edge pixels, RTSP/HTTP header injection). Four backported patches are dropped because 8.1.4 includes them; the CUDA scaler stays at 8.1.3 until jellyfin ports its patches to the 8.1.4 rewrite. The builder images are still seydx's (they only provide the dependencies). `ffmpegVersion()` returns `'8.1.4'`.
+
 ## [7.1.0] - 2026-11-14
 
 ### Added
