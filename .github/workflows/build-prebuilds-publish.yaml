@@ -103,6 +103,19 @@ jobs:
             echo "Main package already at version $VERSION"
           fi
 
+          # Pin the main package's platform packages (optionalDependencies) to this release:
+          # npm version only bumps "version", so they stayed at whatever package.json had
+          # (7.1.0-revizly1), and every release installed that release's native binary
+          VERSION="$VERSION" node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            for (const dep of Object.keys(pkg.optionalDependencies || {})) {
+              if (dep.startsWith("@revizly/node-av-")) pkg.optionalDependencies[dep] = process.env.VERSION;
+            }
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+            console.log("optionalDependencies:", pkg.optionalDependencies);
+          '
+
           # Update platform package versions
           for pkg in packages/*/package.json; do
             if [ -f "$pkg" ]; then

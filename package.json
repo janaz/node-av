@@ -92,8 +92,8 @@
     "update": "updates --update ./"
   },
   "optionalDependencies": {
-    "@revizly/node-av-linux-arm64": "7.1.0-revizly1",
-    "@revizly/node-av-linux-x64": "7.1.0-revizly1"
+    "@revizly/node-av-linux-arm64": "7.1.0-revizly4",
+    "@revizly/node-av-linux-x64": "7.1.0-revizly4"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "^6.0.0",
